@@ -27,7 +27,16 @@ if ($App -eq 'procraft') {
     $rustc = Join-Path $env:CARGO_HOME 'bin/rustc.exe'
     $rustSysroot = (& $rustc --print sysroot).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Rust toolchain is unavailable.' }
-    $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = Join-Path $rustSysroot 'lib/rustlib/x86_64-pc-windows-gnu/bin/rust-lld.exe'
+    $linker = Join-Path $rustSysroot 'lib/rustlib/x86_64-pc-windows-gnu/bin/rust-lld.exe'
+    if (-not (Test-Path -LiteralPath $linker)) { throw "Rust linker is unavailable: $linker" }
+    # rustc expands the sysroot to a Unicode path; the GNU host linker needs its short Windows path.
+    Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; using System.Text; public static class EonShortPath { [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern uint GetShortPathName(string path, StringBuilder output, uint length); }'
+    $buffer = New-Object System.Text.StringBuilder 32768
+    $length = [EonShortPath]::GetShortPathName($linker, $buffer, $buffer.Capacity)
+    if ($length -eq 0 -or $length -ge $buffer.Capacity -or $buffer.ToString() -match '[^\x00-\x7F]') {
+        throw 'Cannot get an ASCII short path for the Rust linker. Enable Windows 8.3 names for this path or move the toolchain to an ASCII-only location.'
+    }
+    $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = $buffer.ToString()
     $cargoNdkDir = Join-Path $tools 'ndk-cargo/cargo-ndk-x86_64-pc-windows-msvc-v4.1.2'
     $env:PATH = "$env:CARGO_HOME/bin;$cargoNdkDir;$tools/host-bin;$env:PATH"
     $options = @('-Pprocraft.abis=arm64-v8a')
