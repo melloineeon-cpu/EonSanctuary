@@ -2,8 +2,8 @@ param (
     [Parameter(Mandatory)][ValidateSet('procraft','reveriepaint')][string]$App
 )
 $ErrorActionPreference = 'Stop'
-$root = 'C:\Users\mello\Documents\ChatGPT\1D43~1\work'
-$tools = Join-Path $root '.tools'
+$root = $PSScriptRoot
+$tools = 'C:\Users\mello\Documents\ChatGPT\1D43~1\work\.tools'
 $sources = Join-Path $root 'sources'
 $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
 $env:ANDROID_HOME = Join-Path $tools 'android-sdk'
@@ -34,7 +34,7 @@ if ($App -eq 'procraft') {
     $project = Join-Path $sources 'procraft/android'
 } else {
     $options = @('-PappIdSuffix=.lab', '-Ptelemetry=false')
-    $project = Join-Path $sources 'reveriepaint'
+    $project = 'C:\Users\mello\Documents\ChatGPT\1D43~1\work\sources\reveriepaint'
     $gradleLocations += Join-Path $tools 'gradle-9.5.0-all/gradle-9.5.0/bin/gradle.bat'
 }
 $gradleLocations += Join-Path $tools 'gradle-9.5.1-bin/gradle-9.5.1/bin/gradle.bat'

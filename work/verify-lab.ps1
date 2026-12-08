@@ -3,8 +3,8 @@ param (
     [ValidatePattern('^[A-Za-z0-9-]+\.apk$')][string]$ArtifactName
 )
 $ErrorActionPreference = 'Stop'
-$root = 'C:\Users\mello\Documents\ChatGPT\1D43~1\work'
-$sdk = Join-Path $root '.tools/android-sdk'
+$root = $PSScriptRoot
+$sdk = 'C:\Users\mello\Documents\ChatGPT\1D43~1\work\.tools\android-sdk'
 $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
 $env:PATH = "$env:JAVA_HOME/bin;$env:PATH"
 $buildTools = Join-Path $sdk 'build-tools/37.0.0'
@@ -58,7 +58,7 @@ with ZipFile(apk) as archive:
     print(f'APK archive and AArch64 library both verified: {expected}')
 "@ | python - $apkPath $expected.lib
 if ($LASTEXITCODE -ne 0) { throw "APK archive or native library failed inspection for $App." }
-$delivery = 'C:\Users\mello\Documents\Codex\2026-12-04\referenced-chatgpt-conversation-this-is-an\outputs'
+$delivery = Join-Path $root 'artifacts'
 New-Item -ItemType Directory -Path $delivery -Force | Out-Null
 $destination = Join-Path $delivery $(if ($ArtifactName) { $ArtifactName } else { $expected.name })
 if (Test-Path -LiteralPath $destination) { throw "Deliverable already exists: $destination" }
