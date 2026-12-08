@@ -27,7 +27,10 @@ if ($App -eq 'procraft') {
     $rustc = Join-Path $env:CARGO_HOME 'bin/rustc.exe'
     $rustSysroot = (& $rustc --print sysroot).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Rust toolchain is unavailable.' }
-    $linker = Join-Path $rustSysroot 'lib/rustlib/x86_64-pc-windows-gnu/bin/rust-lld.exe'
+    # Only the ASCII toolchain name is taken from rustc output: Windows PowerShell
+    # can decode the Unicode parent directories incorrectly.
+    $toolchainName = Split-Path -Leaf $rustSysroot
+    $linker = Join-Path $env:RUSTUP_HOME "toolchains/$toolchainName/lib/rustlib/x86_64-pc-windows-gnu/bin/rust-lld.exe"
     if (-not (Test-Path -LiteralPath $linker)) { throw "Rust linker is unavailable: $linker" }
     # rustc expands the sysroot to a Unicode path; the GNU host linker needs its short Windows path.
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; using System.Text; public static class EonShortPath { [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern uint GetShortPathName(string path, StringBuilder output, uint length); }'
