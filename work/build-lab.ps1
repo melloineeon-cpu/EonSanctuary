@@ -40,6 +40,12 @@ if ($App -eq 'procraft') {
         throw 'Cannot get an ASCII short path for the Rust linker. Enable Windows 8.3 names for this path or move the toolchain to an ASCII-only location.'
     }
     $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = $buffer.ToString()
+    $hostLibraries = Join-Path (Split-Path (Split-Path $buffer.ToString())) 'lib\self-contained'
+    if (-not (Test-Path -LiteralPath (Join-Path $hostLibraries 'crt2.o'))) {
+        throw "Rust host libraries are unavailable: $hostLibraries"
+    }
+    $env:EON_RUST_HOST_LIBRARIES = $hostLibraries
+    $env:RUSTC_WRAPPER = Join-Path $root 'rustc-host-link.cmd'
     $cargoNdkDir = Join-Path $tools 'ndk-cargo/cargo-ndk-x86_64-pc-windows-msvc-v4.1.2'
     $env:PATH = "$env:CARGO_HOME/bin;$cargoNdkDir;$tools/host-bin;$env:PATH"
     $options = @('-Pprocraft.abis=arm64-v8a')

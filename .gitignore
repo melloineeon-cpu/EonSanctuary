@@ -10,3 +10,4 @@ local.properties
 *.keystore
 .idea/
 node_modules/
+/work/artifacts/
