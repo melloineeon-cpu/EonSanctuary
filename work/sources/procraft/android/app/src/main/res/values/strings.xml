@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Eon Sanctuary</string>
+    <string name="archive_original">Original</string>
+    <string name="archive_version">Version</string>
+    <string name="silence_enter">Silence</string>
+    <string name="silence_exit">Exit Silence</string>
+    <string name="widget_recent_name">Recent artwork</string>
+    <string name="widget_recent_description">Opens Eon Sanctuary at the artwork you worked on last.</string>
+</resources>
