@@ -45,7 +45,16 @@ if ($App -eq 'procraft') {
         throw "Rust host libraries are unavailable: $hostLibraries"
     }
     $env:EON_RUST_HOST_LIBRARIES = $hostLibraries
-    $env:RUSTC_WRAPPER = Join-Path $root 'rustc-host-link.cmd'
+    $wrapperSource = Join-Path $root 'rustc-host-link.cs'
+    $wrapperHash = (Get-FileHash -LiteralPath $wrapperSource).Hash.Substring(0, 16)
+    $wrapperDirectory = Join-Path $root 'artifacts'
+    New-Item -ItemType Directory -Force -Path $wrapperDirectory | Out-Null
+    $env:RUSTC_WRAPPER = Join-Path $wrapperDirectory "rustc-host-link-$wrapperHash.exe"
+    if (-not (Test-Path -LiteralPath $env:RUSTC_WRAPPER)) {
+        $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+        & $csc /nologo /target:exe "/out:$env:RUSTC_WRAPPER" $wrapperSource
+        if ($LASTEXITCODE -ne 0) { throw 'Could not compile the Windows Rust helper.' }
+    }
     $cargoNdkDir = Join-Path $tools 'ndk-cargo/cargo-ndk-x86_64-pc-windows-msvc-v4.1.2'
     $env:PATH = "$env:CARGO_HOME/bin;$cargoNdkDir;$tools/host-bin;$env:PATH"
     $options = @('-Pprocraft.abis=arm64-v8a')
