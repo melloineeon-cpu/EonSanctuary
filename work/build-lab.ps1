@@ -1,7 +1,13 @@
 param (
-    [Parameter(Mandatory)][ValidateSet('procraft','reveriepaint')][string]$App
+    [Parameter(Mandatory)][ValidateSet('procraft','reveriepaint')][string]$App,
+    # Perfetto brush markers in the native library; the version name gains -queue-brush-trace.
+    [switch]$BrushTrace,
+    # The trial wet-pass budget on top of the markers; the version name gains -wet-budget-brush-trace.
+    [switch]$WetBudgetTrial
 )
 $ErrorActionPreference = 'Stop'
+if ($WetBudgetTrial -and -not $BrushTrace) { throw 'The wet budget trial requires -BrushTrace.' }
+if (($BrushTrace -or $WetBudgetTrial) -and $App -ne 'procraft') { throw 'Brush tracing is wired only for procraft.' }
 $root = $PSScriptRoot
 $tools = 'C:\Users\mello\Documents\ChatGPT\1D43~1\work\.tools'
 $sources = Join-Path $root 'sources'
@@ -58,6 +64,8 @@ if ($App -eq 'procraft') {
     $cargoNdkDir = Join-Path $tools 'ndk-cargo/cargo-ndk-x86_64-pc-windows-msvc-v4.1.2'
     $env:PATH = "$env:CARGO_HOME/bin;$cargoNdkDir;$tools/host-bin;$env:PATH"
     $options = @('-Pprocraft.abis=arm64-v8a')
+    if ($BrushTrace) { $options += '-Pprocraft.brushTrace=true' }
+    if ($WetBudgetTrial) { $options += '-Pprocraft.wetBudgetTrial=true' }
     $project = Join-Path $sources 'procraft/android'
 } else {
     $options = @('-PappIdSuffix=.lab', '-Ptelemetry=false')
