@@ -9,7 +9,9 @@ $ErrorActionPreference = 'Stop'
 if ($WetBudgetTrial -and -not $BrushTrace) { throw 'The wet budget trial requires -BrushTrace.' }
 if (($BrushTrace -or $WetBudgetTrial) -and $App -ne 'procraft') { throw 'Brush tracing is wired only for procraft.' }
 $root = $PSScriptRoot
-$tools = 'C:\Users\mello\Documents\ChatGPT\1D43~1\work\.tools'
+# Tools live beside the script (work\.tools); the old machine path is the fallback.
+$tools = Join-Path $PSScriptRoot '.tools'
+if (-not (Test-Path -LiteralPath $tools)) { $tools = 'C:\Users\mello\Documents\ChatGPT\1D43~1\work\.tools' }
 $sources = Join-Path $root 'sources'
 $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
 $env:ANDROID_HOME = Join-Path $tools 'android-sdk'
